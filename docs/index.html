@@ -52,7 +52,7 @@
       <button id="modeBtn" type="button">ステージ1に戻る</button>
       <button id="clearBtn" type="button">全部消す</button>
       <button id="nextBtn" type="button">表示を変える</button>
-      <button id="downloadBtn" type="button">今の絵をBMP保存</button>
+      <button id="downloadBtn" type="button" hidden>今の絵をBMP保存</button>
       <div id="palette" class="palette" hidden aria-label="カラーパレット">
         <button class="swatch shade-0 selected" type="button" data-color="0" aria-pressed="true">白色</button>
         <button class="swatch shade-1" type="button" data-color="1" aria-pressed="false">銀色</button>
@@ -61,6 +61,12 @@
       </div>
     </section>
     <p id="downloadStatus" class="status" aria-live="polite"></p>
+
+    <section id="pngDownload" class="png-download" hidden aria-label="画像ファイルの保存">
+      <p id="pngDownloadHelp">作ったドット絵を画像ファイルとして保存しよう。</p>
+      <button id="pngDownloadBtn" type="button" aria-describedby="pngDownloadHelp">PNG画像をダウンロード</button>
+      <p id="pngDownloadStatus" class="status" role="status"></p>
+    </section>
 
     <section id="exercisePanel">
       <h2 id="exerciseTitle">コピー＆ペースト練習</h2>

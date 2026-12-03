@@ -1,6 +1,8 @@
 const COPY_TEXT = "ドット絵を完成させました";
 const DOWNLOAD_MESSAGE = "BMPを保存しました。ダウンロードフォルダを確認してください。";
 const DOWNLOAD_LOCK_MS = 1800;
+const PNG_CELL_SIZE = 10;
+const PNG_URL_LIFETIME_MS = 30000;
 const DOT_ART_COMPLETE_TEXT = "✓ ドット絵 COMPLETE";
 const STAGE_PATTERN_COUNT = 3;
 const COLOR_COUNT = {
@@ -65,6 +67,9 @@ const downloadStatusEl = document.getElementById("downloadStatus");
 const copySourceEl = document.getElementById("copySource");
 const modeBtnEl = document.getElementById("modeBtn");
 const downloadBtnEl = document.getElementById("downloadBtn");
+const pngDownloadEl = document.getElementById("pngDownload");
+const pngDownloadBtnEl = document.getElementById("pngDownloadBtn");
+const pngDownloadStatusEl = document.getElementById("pngDownloadStatus");
 const exerciseTitleEl = document.getElementById("exerciseTitle");
 const exerciseDescriptionEl = document.getElementById("exerciseDescription");
 const copyPracticeControlsEl = document.getElementById("copyPracticeControls");
@@ -82,6 +87,7 @@ modeBtnEl.addEventListener("click", toggleMode);
 retryBtnEl.addEventListener("click", retryStageOne);
 stage2BtnEl.addEventListener("click", goToStageTwo);
 downloadBtnEl.addEventListener("click", downloadBitmap);
+pngDownloadBtnEl.addEventListener("click", downloadPng);
 swatchEls.forEach((swatch) => swatch.addEventListener("click", selectColor));
 document.getElementById("clearBtn").addEventListener("click", clearAll);
 document.getElementById("nextBtn").addEventListener("click", nextPattern);
@@ -401,6 +407,7 @@ function updateStageControls() {
   modeBtnEl.hidden = colorMode !== MODE_ADVANCED;
   modeBtnEl.textContent = "ステージ1に戻る";
   downloadBtnEl.hidden = true;
+  pngDownloadEl.hidden = colorMode !== MODE_ADVANCED;
   updateClearActions();
 }
 
@@ -428,6 +435,7 @@ function resetForNewGrid() {
   setStatus(pasteStatusEl, "");
   setStatus(missionStatusEl, "");
   downloadStatusEl.textContent = "";
+  setStatus(pngDownloadStatusEl, "");
   isStageOneCleared = false;
   resetDotArtComplete();
   resetStageOneClearEffect();
@@ -458,6 +466,47 @@ function downloadBitmap() {
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       downloadBtnEl.disabled = false;
     }, DOWNLOAD_LOCK_MS);
+  }
+}
+
+async function downloadPng() {
+  if (colorMode !== MODE_ADVANCED || pngDownloadBtnEl.disabled) return;
+
+  pngDownloadBtnEl.disabled = true;
+  setStatus(pngDownloadStatusEl, "");
+  let objectUrl;
+  const link = document.createElement("a");
+
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = getGridSize() * PNG_CELL_SIZE;
+    const context = canvas.getContext("2d", { alpha: false });
+    if (!context) throw new Error("Canvas 2D is unavailable");
+
+    const palette = createFourShadePaletteFor4bppBmp().map((rgb) => `rgb(${rgb.join(",")})`);
+    grid.forEach((row, y) => {
+      row.forEach((value, x) => {
+        context.fillStyle = palette[value];
+        context.fillRect(x * PNG_CELL_SIZE, y * PNG_CELL_SIZE, PNG_CELL_SIZE, PNG_CELL_SIZE);
+      });
+    });
+    link.download = `ドット絵_${PATTERNS[patternIndex].name}_${canvas.width}.png`;
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+    if (!blob) throw new Error("PNG encoding failed");
+
+    objectUrl = URL.createObjectURL(blob);
+    link.href = objectUrl;
+    document.body.appendChild(link);
+    link.click();
+    setStatus(pngDownloadStatusEl, "ダウンロードを開始しました。ブラウザのダウンロード一覧からファイルを確認しよう。", "is-next");
+    setTimeout(() => { pngDownloadBtnEl.disabled = false; }, DOWNLOAD_LOCK_MS);
+  } catch {
+    setStatus(pngDownloadStatusEl, "PNG画像を作成できませんでした。もう一度試してください。", "is-warning");
+    pngDownloadBtnEl.disabled = false;
+  } finally {
+    link.remove();
+    if (objectUrl) setTimeout(() => URL.revokeObjectURL(objectUrl), PNG_URL_LIFETIME_MS);
   }
 }
 
