@@ -526,6 +526,10 @@ button:disabled { cursor: wait; opacity: 0.7; transform: none; }
   color: var(--color-action-primary-fg);
 }
 .button-primary:hover { background: var(--color-action-primary-bg); border-color: var(--color-action-primary-fg); }
+.png-download { margin: 16px 0; }
+.png-download > p:first-child { margin: 0 0 8px; }
+.png-download > button { min-height: var(--control-height); }
+
 textarea {
   width: 100%;
   max-width: 560px;
