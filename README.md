@@ -88,6 +88,25 @@ PNGはブラウザ内で生成します。既存のBMP保存処理も維持し�
 https://yuichiroh-kobayashi.github.io/PCSkillUp/
 ```
 
+## 配布用単一HTML
+
+`docs/` の5ファイルを正本とし、配布版は自動生成します。GitHub Pages の公開方法は変わりません。
+
+- GitHub Actions の Single HTML distribution で、PR・mainへのpush・手動実行時に生成と検査を行います。成功したRunのArtifactsから `PCSkillUp-single-html` を取得できます。
+- `v` で始まるリリース用タグをpushすると、同じ検査を通過した生成物をGitHub Releasesへ添付します。タグを付けない通常のpush・PRではReleaseを作りません。既存Releaseを上書きしません。タグ名は `docs/index.html` の「教材情報・ライセンス」にある `appVersion`（例：`v1.0.0`）と一致している必要があります。公開版と単一HTML版はこの1か所の版表示を共用します。
+- `PCSkillUp.html` は単一ファイルです。端末に保存してダブルクリックで開きます。MITライセンス全文と配布元のコミットSHAは「教材情報・ライセンス」に含まれます。
+- 生成・配布するファイルは `PCSkillUp.html` のみです。GitHub ActionsのArtifactsをダウンロードするとGitHub側の仕様によりZIPにまとめられるため、展開してHTMLを取り出してください。ReleaseではHTMLを直接ダウンロードできます。SHA-256はActionsのログで確認できます。
+- Actionsを実行できることが前提です。通常のビルドは `contents: read`、タグに対するRelease作成だけが `contents: write` を使用します。個別のPATやPages設定変更は不要です。ただしリポジトリまたは組織のポリシーで許可されていない場合は管理者の確認が必要です。
+
+ローカルで生成する場合はNode.js 22とGitを使い、作業ツリーに未コミットの変更がないことを確認して実行します。
+
+```powershell
+node --test tools/build-single-html.test.mjs
+node tools/build-single-html.mjs
+```
+
+生成先は `dist/PCSkillUp.html` です。生成物を編集せず、変更は元の `docs/` に反映してください。正式配布は検査済みのGitHub Actions成果物を使用してください。CIのPlaywrightは開発時の検査専用で、配布用HTMLにも通常公開ページにも含まれません。
+
 ## ローカル確認方法
 
 Python が使える環境で以下を実行します。
@@ -136,7 +155,7 @@ node tools/check-contrast.mjs
 - 氏名などの個人情報やアカウントの入力は必要ありません。ペースト欄には指定された練習文だけを貼り付けてください。
 - 入力内容や作品データは表示・判定・PNG生成のためにブラウザ内で処理し、作成者や外部サービスへ送信しません。ページを再読み込みすると、作業中の入力内容や作品は失われます。
 - ダウンロードしたファイルは利用者の端末に保存されます。削除は端末のファイル操作で行えます。アプリからのアップロードや共有機能はありません。
-- 教材のHTML/CSS/JavaScript等はGitHub Pagesから取得します。通常のアクセスに伴う配信元のアクセスログが発生する場合があります。
+- Web公開版の教材のHTML/CSS/JavaScript等はGitHub Pagesから取得します。通常のアクセスに伴う配信元のアクセスログが発生する場合があります。単一HTMLを端末上で開く場合はインターネット接続不要です。別のWebサイトから配信される場合は、その配信元の通常のアクセスログが発生する場合があります。
 - 教員が指定する提出先や利用者がリンクを開いた先は、この教材とは別のサービスです。学校・教育委員会の規程と利用許可に従ってください。
 
 ## 運用上の留意点
