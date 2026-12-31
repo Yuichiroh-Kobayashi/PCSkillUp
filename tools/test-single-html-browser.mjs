@@ -7,7 +7,7 @@ import { chromium } from 'playwright';
 const browser = await chromium.launch({ headless: true });
 try {
   const context = await browser.newContext({ offline: true, acceptDownloads: true,
-    viewport: { width: 1440, height: 1000 }, colorScheme: 'light', reducedMotion: 'reduce' });
+    viewport: { width: 1280, height: 720 }, colorScheme: 'light', reducedMotion: 'reduce' });
   const page = await context.newPage();
   const remote = [];
   const errors = [];
@@ -30,7 +30,19 @@ try {
   await page.locator('#pasteArea').click();
   await page.keyboard.press('Control+V');
   assert.equal(await page.locator('#pasteArea').inputValue(), await page.locator('#copySource').inputValue());
+  await page.locator('#stage2Btn').waitFor({ state: 'visible' });
+  const naturalScroll = await page.evaluate(() => window.scrollY);
+  console.log('Stage 1 scroll after normal copy/paste: ' + naturalScroll);
+  // Test a user entering Stage 2 while the lesson is scrolled down.
+  if (naturalScroll <= 0) {
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  }
+  assert.ok(await page.evaluate(() => window.scrollY) > 0, 'precondition: page is scrolled');
   await page.locator('#stage2Btn').click();
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const stage2Scroll = await page.evaluate(() => window.scrollY);
+  console.log('Stage 2 initial scroll: ' + stage2Scroll);
+  assert.equal(stage2Scroll, 0, 'Stage 2 must start at page top');
   assert.match(await page.locator('#stageName').textContent(), /STAGE 2/);
   assert.equal(await page.locator('#editGrid .cell').count(), 1024);
   await page.locator('#palette [data-color="3"]').click();
@@ -56,7 +68,7 @@ try {
   assert.match(await footer.locator('pre').innerText(), /Permission is hereby granted/);
   assert.deepEqual(remote, []);
   assert.deepEqual(errors, []);
-  console.log('PASS: file:// offline, both stages, copy/paste, theme state, 320x320 PNG, license, no HTTP(S) requests');
+  console.log('PASS: file:// offline, both stages, copy/paste, Stage 2 scroll reset, theme state, 320x320 PNG, license, no HTTP(S) requests');
 } finally {
   await browser.close();
 }
