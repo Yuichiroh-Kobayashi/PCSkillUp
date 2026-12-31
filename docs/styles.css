@@ -270,7 +270,7 @@ h3 { font-size: 1.2rem; }
 .lead, li, p, label, button, textarea { font-size: 1.1rem; }
 .lead { color: var(--color-text-muted); margin: 6px 0 0; }
 
-:where(a, button, textarea, [tabindex]):focus-visible {
+:where(a, button, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--color-focus-outer);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-focus-inner);
@@ -878,9 +878,15 @@ kbd {
   border-top: 1px solid var(--color-border);
 }
 
-.app-info h2 {
+.app-info summary {
   font-size: 1rem;
-  margin: 0 0 8px;
+  font-weight: 700;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.app-info details[open] summary {
+  margin-bottom: 8px;
 }
 
 .app-info p {
