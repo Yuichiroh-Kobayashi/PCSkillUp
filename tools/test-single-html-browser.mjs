@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright';
+import { readVersion, readSources } from './build-single-html.mjs';
 
 const browser = await chromium.launch({ headless: true });
 try {
@@ -64,11 +65,12 @@ try {
   const footer = page.locator('footer details').first();
   assert.equal(await footer.getAttribute('open'), null);
   await footer.locator('summary').first().click();
+  assert.equal(await footer.locator('#appVersion').innerText(), readVersion(readSources().html));
   await footer.locator('details summary').click();
   assert.match(await footer.locator('pre').innerText(), /Permission is hereby granted/);
   assert.deepEqual(remote, []);
   assert.deepEqual(errors, []);
-  console.log('PASS: file:// offline, both stages, copy/paste, Stage 2 scroll reset, theme state, 320x320 PNG, license, no HTTP(S) requests');
+  console.log('PASS: file:// offline, both stages, copy/paste, Stage 2 scroll reset, theme state, 320x320 PNG, version and license, no HTTP(S) requests');
 } finally {
   await browser.close();
 }

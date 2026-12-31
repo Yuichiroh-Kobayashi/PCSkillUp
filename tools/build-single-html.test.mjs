@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { buildSingleHtml, readSources } from './build-single-html.mjs';
+import { buildSingleHtml, readSources, readVersion, checkVersionTag } from './build-single-html.mjs';
 
 const source = readSources();
 const sha = 'a'.repeat(40);
@@ -17,6 +17,7 @@ test('deterministic standalone output preserves CSS, script contents and executi
   assert.ok(html.includes('name="pcskillup-source-commit" content="' + sha + '"'));
   assert.ok(html.includes('インターネット接続は不要です'));
   assert.ok(html.includes('教材情報・ライセンス'));
+  assert.equal(readVersion(html), readVersion(source.html));
 });
 
 test('rejects missing, duplicate, reordered or newly added asset tags', () => {
@@ -32,4 +33,12 @@ test('rejects unsafe raw-text closing tags and an unidentifiable source revision
   assert.throws(() => build({ scripts: [...source.scripts.slice(0, 2), 'const marker = "</script>";'] }), /closing tag/);
   assert.throws(() => build({ css: '/* </style> */' }), /closing tag/);
   assert.throws(() => buildSingleHtml(source, 'main'), /SHA/);
+});
+
+test('requires exactly one displayed version and rejects a different release tag', () => {
+  const version = readVersion(source.html);
+  assert.equal(checkVersionTag(source.html, version), version);
+  assert.throws(() => checkVersionTag(source.html, version + '-other'), /does not match/);
+  assert.throws(() => build({ html: source.html.replace('id="appVersion"', 'id="other"') }), /version in the app footer/);
+  assert.throws(() => build({ html: source.html.replace(version, 'unknown') }), /version in the app footer/);
 });

@@ -19,6 +19,21 @@ function escapeHtml(text) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 }
 
+// The displayed version in docs/index.html is the single version source.
+export function readVersion(html) {
+  const matches = [...html.matchAll(/<span id="appVersion">(v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*))<\/span>/g)];
+  if (matches.length !== 1 || (html.match(/id="appVersion"/g) ?? []).length !== 1) {
+    throw new Error('Expected one stable vMAJOR.MINOR.PATCH version in the app footer');
+  }
+  return matches[0][1];
+}
+
+export function checkVersionTag(html, tag) {
+  const version = readVersion(html);
+  if (tag !== version) throw new Error('Release tag ' + tag + ' does not match the displayed version ' + version);
+  return version;
+}
+
 export function readSources() {
   const license = read('LICENSE');
   if (license !== read('docs/LICENSE.txt')) {
@@ -35,6 +50,7 @@ export function readSources() {
 // The current application uses classic scripts with shared globals.
 // Keep script boundaries, position and order; do not transpile or minify.
 export function buildSingleHtml({ html, css, scripts, license }, commit) {
+  readVersion(html);
   if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('Expected full source commit SHA');
   if (scripts.length !== scriptNames.length) throw new Error('Unexpected script count');
   if (/<\/style/i.test(css) || scripts.some((script) => /<\/script/i.test(script))) {
@@ -77,9 +93,12 @@ export function buildSingleHtml({ html, css, scripts, license }, commit) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
-  const output = buildSingleHtml(readSources(), commit);
+  const source = readSources();
+  const version = readVersion(source.html);
+  if (process.env.GITHUB_REF_TYPE === 'tag') checkVersionTag(source.html, process.env.GITHUB_REF_NAME);
+  const output = buildSingleHtml(source, commit);
   const target = resolve(root, 'dist/PCSkillUp.html');
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, output, 'utf8');
-  console.log('Generated ' + target + ' (' + Buffer.byteLength(output) + ' bytes), source ' + commit);
+  console.log('Generated ' + target + ' (' + Buffer.byteLength(output) + ' bytes), version ' + version + ', source ' + commit);
 }

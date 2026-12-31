@@ -93,9 +93,9 @@ https://yuichiroh-kobayashi.github.io/PCSkillUp/
 `docs/` の5ファイルを正本とし、配布版は自動生成します。GitHub Pages の公開方法は変わりません。
 
 - GitHub Actions の Single HTML distribution で、PR・mainへのpush・手動実行時に生成と検査を行います。成功したRunのArtifactsから `PCSkillUp-single-html` を取得できます。
-- `v` で始まるリリース用タグをpushすると、同じ検査を通過した生成物をGitHub Releasesへ添付します。タグを付けない通常のpush・PRではReleaseを作りません。既存Releaseを上書きしません。
+- `v` で始まるリリース用タグをpushすると、同じ検査を通過した生成物をGitHub Releasesへ添付します。タグを付けない通常のpush・PRではReleaseを作りません。既存Releaseを上書きしません。タグ名は `docs/index.html` の「教材情報・ライセンス」にある `appVersion`（例：`v1.0.0`）と一致している必要があります。公開版と単一HTML版はこの1か所の版表示を共用します。
 - `PCSkillUp.html` は単一ファイルです。端末に保存してダブルクリックで開きます。MITライセンス全文と配布元のコミットSHAは「教材情報・ライセンス」に含まれます。
-- HTMLを直接添付できない提出先では、HTML1個だけが入った `PCSkillUp.zip` を使えます。`SHA256SUMS` で配布ファイルの同一性を確認できます。
+- 生成・配布するファイルは `PCSkillUp.html` のみです。GitHub ActionsのArtifactsをダウンロードするとGitHub側の仕様によりZIPにまとめられるため、展開してHTMLを取り出してください。ReleaseではHTMLを直接ダウンロードできます。SHA-256はActionsのログで確認できます。
 - Actionsを実行できることが前提です。通常のビルドは `contents: read`、タグに対するRelease作成だけが `contents: write` を使用します。個別のPATやPages設定変更は不要です。ただしリポジトリまたは組織のポリシーで許可されていない場合は管理者の確認が必要です。
 
 ローカルで生成する場合はNode.js 22とGitを使い、作業ツリーに未コミットの変更がないことを確認して実行します。

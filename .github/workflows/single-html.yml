@@ -34,18 +34,12 @@ jobs:
           npm install --no-save --package-lock=false --ignore-scripts playwright@1.66.1
           npx --no-install playwright install --with-deps chromium
           node tools/test-single-html-browser.mjs
-      - name: Package the standalone file and record checksums
-        working-directory: dist
-        run: |
-          zip -X PCSkillUp.zip PCSkillUp.html
-          sha256sum PCSkillUp.html PCSkillUp.zip > SHA256SUMS
+      - name: Record standalone HTML checksum
+        run: sha256sum dist/PCSkillUp.html
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: PCSkillUp-single-html
-          path: |
-            dist/PCSkillUp.html
-            dist/PCSkillUp.zip
-            dist/SHA256SUMS
+          path: dist/PCSkillUp.html
           if-no-files-found: error
 
   release:
@@ -60,11 +54,12 @@ jobs:
         with:
           name: PCSkillUp-single-html
           path: dist
-      - name: Verify and publish tagged release
+      - name: Publish tagged HTML release
         working-directory: dist
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          sha256sum -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" PCSkillUp.html PCSkillUp.zip SHA256SUMS --verify-tag --generate-notes
+          test -s PCSkillUp.html
+          sha256sum PCSkillUp.html
+          gh release create "$GITHUB_REF_NAME" PCSkillUp.html --verify-tag --generate-notes
