@@ -63,7 +63,7 @@
     <p id="downloadStatus" class="status" aria-live="polite"></p>
 
     <section id="pngDownload" class="png-download" hidden aria-label="画像ファイルの保存">
-      <p id="pngDownloadHelp">作ったドット絵を画像ファイルとして保存し、先生が指示するアプリに提出しよう。</p>
+      <p id="pngDownloadHelp">作ったドット絵をPNG画像としてダウンロードしよう。ブラウザのダウンロード一覧でファイル名と拡張子を確認し、先生が指示するアプリに添付して提出しよう。</p>
       <button id="pngDownloadBtn" type="button" aria-describedby="pngDownloadHelp">PNG画像をダウンロード</button>
       <p id="pngDownloadStatus" class="status" role="status"></p>
     </section>
@@ -86,22 +86,32 @@
         </div>
         <div class="practice-field">
           <label for="pasteArea">ペースト欄</label>
-          <textarea id="pasteArea" rows="3"></textarea>
+          <textarea id="pasteArea" rows="3" aria-describedby="pastePrivacyNote"></textarea>
+          <p id="pastePrivacyNote" class="input-note">指定の文だけを貼り付けよう。名前などの個人情報は入力しないでください。</p>
         </div>
       </div>
       <div id="screenshotNotice" hidden>
         <div class="shortcut-guide">
           <div class="key-combo" aria-hidden="true"><kbd class="key-modifier key-win">Win</kbd><span>+</span><kbd class="key-modifier key-shift">⇧ Shift</kbd><span>+</span><kbd class="key-letter">S</kbd></div>
-          <p>Win + Shift + S を押して、提出したい作品の範囲をドラッグして囲もう</p>
+          <p>Win + Shift + S を押して、作品の範囲をドラッグして囲もう</p>
         </div>
         <div class="shortcut-guide">
           <div class="key-combo" aria-hidden="true"><kbd class="key-modifier key-ctrl">Ctrl</kbd><span>+</span><kbd class="key-letter">V</kbd></div>
-          <p>先生が指示するアプリを開いて、Ctrl + V でペーストしよう</p>
+          <p>先生が指示するアプリを開いて、Ctrl + V でペーストする練習をしよう</p>
         </div>
       </div>
       <p id="pasteStatus" class="status" aria-live="polite"></p>
       <p id="missionStatus" class="status strong" aria-live="polite"></p>
     </section>
+
+    <footer class="app-info">
+      <h2>この教材について</h2>
+      <p>データの取扱い：ギジュツドットコムの区分A相当（指定の練習文のみを使う想定）</p>
+      <p>外部通信：入力内容・作品データを外部サービスへ送信しません。教材のファイルはGitHub Pagesから配信されます。通常のWebアクセスに伴うアクセスログは配信元で発生する場合があります。</p>
+      <p>ダウンロードしたPNG画像は端末に保存されます。提出は先生が指示するアプリで行ってください。</p>
+      <p>ライセンス：<a href="LICENSE.txt">MIT License</a> © 2026 Yuichiroh-Kobayashi</p>
+      <p>作成者：小林 雄一郎｜更新日：<time datetime="2026-12-31">2026年12月31日</time>｜<a href="https://github.com/Yuichiroh-Kobayashi/PCSkillUp/issues">不具合報告</a></p>
+    </footer>
   </main>
   <div id="clearEffect" class="clear-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="clearTitle">
     <div class="clear-card">

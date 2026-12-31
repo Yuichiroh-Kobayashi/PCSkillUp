@@ -858,3 +858,36 @@ kbd {
     max-width: 560px;
   }
 }
+
+
+/* 教材のデータ取扱い・ライセンス情報。既存のテーマトークンを使用する。 */
+.input-note,
+.app-info p {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.input-note {
+  margin: 4px 0 0;
+}
+
+.app-info {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.app-info h2 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
+
+.app-info p {
+  margin: 4px 0;
+}
+
+.app-info a {
+  color: var(--color-text);
+  text-decoration: underline;
+}
