@@ -25,11 +25,11 @@ const STAGES = {
   },
   [MODE_ADVANCED]: {
     name: "STAGE 2 : PIXEL CAPTURE",
-    description: "4色ドット絵を作り、スクリーンショットを提出しよう！",
+    description: "4色ドット絵を作り、PNG画像をダウンロードして提出しよう！",
     instructions: [
       "32×32マスで『白色・銀色・灰色・黒色』を使ってドット絵を作ります。",
       "パレットで色を選んでから、マスをクリックまたはドラッグしてぬります。",
-      "完成したらスクリーンショットを提出する練習をしよう。"
+      "完成したらPNG画像をダウンロードして、保存したファイルを確認しよう。"
     ]
   }
 };
@@ -342,9 +342,9 @@ function renderPalette() {
 
 function renderExercise() {
   const isAdvanced = colorMode === MODE_ADVANCED;
-  exerciseTitleEl.textContent = isAdvanced ? "スクリーンショット練習" : "コピー＆ペースト練習";
+  exerciseTitleEl.textContent = isAdvanced ? "スクリーンショット練習（提出とは別の練習）" : "コピー＆ペースト練習";
   exerciseDescriptionEl.textContent = isAdvanced
-    ? "作品を作ったら、Win + Shift + S でスクリーンショットを撮り、先生が指示するアプリに Ctrl + V でペーストしよう。"
+    ? "PNG画像の提出とは別に、スクリーンショットと貼り付けの操作も練習しよう。"
     : "";
   copyPracticeControlsEl.hidden = isAdvanced;
   screenshotNoticeEl.hidden = !isAdvanced;
@@ -567,7 +567,7 @@ function updateStatuses() {
     setStatus(
       missionStatusEl,
       colorMode === MODE_ADVANCED
-        ? "コピー＆ペーストは成功です。4色ドット絵を完成させたらスクリーンショット提出の練習に進もう。"
+        ? "コピー＆ペーストは成功です。4色ドット絵を完成させたらPNG画像をダウンロードして提出しよう。"
         : "コピー＆ペーストは成功です。次は見本に合わせてドット絵を完成させよう。",
       "is-success"
     );
@@ -575,7 +575,7 @@ function updateStatuses() {
     setStatus(
       missionStatusEl,
       colorMode === MODE_ADVANCED
-        ? "パレットで4色を選び、ドット絵を描いてスクリーンショット提出の練習に進もう。"
+        ? "パレットで4色を選び、ドット絵を描いてPNG画像をダウンロードして提出しよう。"
         : "1の場所を黒くぬり、文を選んで Ctrl + C でコピーし、Ctrl + V でペーストしよう。",
       colorMode === MODE_ADVANCED ? "is-next" : "is-warning"
     );

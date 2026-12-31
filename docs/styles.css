@@ -270,7 +270,7 @@ h3 { font-size: 1.2rem; }
 .lead, li, p, label, button, textarea { font-size: 1.1rem; }
 .lead { color: var(--color-text-muted); margin: 6px 0 0; }
 
-:where(a, button, textarea, [tabindex]):focus-visible {
+:where(a, button, textarea, summary, [tabindex]):focus-visible {
   outline: 3px solid var(--color-focus-outer);
   outline-offset: 2px;
   box-shadow: 0 0 0 2px var(--color-focus-inner);
@@ -857,4 +857,43 @@ kbd {
   #copyPracticeControls .shortcut-guide {
     max-width: 560px;
   }
+}
+
+
+/* 教材のデータ取扱い・ライセンス情報。既存のテーマトークンを使用する。 */
+.input-note,
+.app-info p {
+  font-size: 0.9rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+}
+
+.input-note {
+  margin: 4px 0 0;
+}
+
+.app-info {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border);
+}
+
+.app-info summary {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.app-info details[open] summary {
+  margin-bottom: 8px;
+}
+
+.app-info p {
+  margin: 4px 0;
+}
+
+.app-info a {
+  color: var(--color-text);
+  text-decoration: underline;
 }
